@@ -23,10 +23,6 @@ on:
       - develop
       - 'releases/**'
   pull_request:
-    branches:
-      - main
-      - develop
-      - 'releases/**'
   workflow_dispatch:
 
 permissions:
