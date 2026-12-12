@@ -79,7 +79,7 @@ This project enforces consistent code style through several mechanisms:
 
 - **EditorConfig** — The `.editorconfig` at the repository root defines formatting rules (4-space indentation, file-scoped namespaces, sorted usings, etc.)
 - **Roslyn Analyzers** — Roslynator analyzers are enabled for code quality, formatting, and code analysis
-- **Central Package Management** — All package versions are declared in `src/Directory.Packages.props`
+- **Central Package Management** — All package versions are declared in the root `Directory.Packages.props`
 
 Before submitting a PR, run `dotnet format` to auto-fix formatting issues:
 

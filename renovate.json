@@ -1,61 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
-  "baseBranchPatterns": [
-    "dev"
-  ],
-  "schedule": [
-    "before 9am on Saturday"
-  ],
-  "timezone": "Europe/Brussels",
-  "labels": [
-    "dependencies",
-    "renovate"
-  ],
+  "extends": ["local>phmatray/.github:renovate-ci"],
   "packageRules": [
     {
-      "description": "Automerge minor and patch updates",
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "automerge": true,
-      "automergeType": "pr"
-    },
-    {
-      "description": "Group all NuGet minor/patch updates together",
-      "matchManagers": [
-        "nuget"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch"
-      ],
-      "groupName": "NuGet minor/patch updates"
-    },
-    {
-      "description": "Group all NuGet major updates together",
-      "matchManagers": [
-        "nuget"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "groupName": "NuGet major updates",
-      "dependencyDashboardApproval": true
-    },
-    {
       "description": "Microsoft.CodeAnalysis.CSharp in Directory.Packages.props is the MINIMUM Roslyn a consumer of the Mutty generator needs: never bump it",
-      "matchFileNames": [
-        "src/Directory.Packages.props"
-      ],
-      "matchPackageNames": [
-        "Microsoft.CodeAnalysis.CSharp"
-      ],
+      "matchFileNames": ["Directory.Packages.props"],
+      "matchPackageNames": ["Microsoft.CodeAnalysis.CSharp"],
       "enabled": false
     }
-  ],
-  "platformAutomerge": true
+  ]
 }
