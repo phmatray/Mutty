@@ -2,12 +2,10 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
-    <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <DebugSymbols>True</DebugSymbols>
     <DebugType>Embedded</DebugType>
-    <DisableImplicitNamespaceImports>true</DisableImplicitNamespaceImports>
     <IsRoslynComponent>true</IsRoslynComponent>
 
     <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
