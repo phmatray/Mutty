@@ -309,7 +309,7 @@ Mutty targets `netstandard2.0` and supports **Roslyn 4.8 and later** (Visual Stu
 ## Tech Stack
 
 - **.NET 10 · .NET Standard 2.0**
-- Nuke.Common
+- Isotope
 - Spectre.Console
 - Microsoft.CodeAnalysis.CSharp
 - BenchmarkDotNet
