@@ -6,3 +6,6 @@ riderModule.iml
 
 # Snapshot tests: unapproved output
 *.received.txt
+
+# Isotope build output (build.cs)
+artifacts/

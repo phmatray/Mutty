@@ -47,29 +47,26 @@ Thank you for your interest in contributing to Mutty! This guide will help you g
 
 ```
 Mutty.sln
-  build/                          Nuke build project (Build.cs)
+  build.cs                        Isotope build (restore, compile, test, pack, validate)
+  Directory.Packages.props        Central package management
   src/
     library/Mutty/                Source generator library (ships as NuGet)
     demo/ConsoleApp/              Demo console app showing Mutty in action
     tests/Mutty.Tests/            NUnit test suite (unit, snapshot, analyzer tests)
     build/dotnet/                  Shared MSBuild property files
     Directory.Build.props          Imports shared build props
-    Directory.Packages.props       Central package management
 ```
 
 ## Build System
 
-Mutty uses [Nuke](https://nuke.build/) as its build automation tool. The build definition is in `build/Build.cs`.
-
-Common Nuke targets:
+Mutty builds with [Isotope](https://github.com/Atypical-Consulting/Isotope): the whole build is `build.cs` at the repository root, and CI runs the same file. It needs the .NET 11 SDK pinned in `global.json`.
 
 | Command | Description |
 |---------|-------------|
-| `./build.sh compile` | Restore and compile the solution |
-| `./build.sh unittest` | Run all unit tests |
-| `./build.sh pack` | Pack the NuGet package (Release config) |
-
-On Windows, use `build.cmd` or `build.ps1` instead of `build.sh`.
+| `dotnet run build.cs -- compile` | Restore and compile the solution |
+| `dotnet run build.cs -- test` | Run all unit tests |
+| `dotnet run build.cs -- pack` | Pack the NuGet package into `artifacts/pkg` (Release config) |
+| `dotnet run build.cs -- validate` | Pack, then check the package with Meziantou's validator |
 
 You can also use the standard `dotnet` CLI commands (`dotnet build`, `dotnet test`) for day-to-day development.
 
@@ -121,7 +118,7 @@ Key conventions:
 
 ## Versioning
 
-Mutty uses [GitVersion](https://gitversion.net/) (via [OctoVersion](https://github.com/OctopusDeploy/OctoVersion)) with **GitHubFlow** for automatic semantic versioning. You do not need to manually bump version numbers — the CI pipeline determines versions based on the branch and commit history.
+Releases are cut by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/): every push to `dev` keeps a release pull request up to date (version, `CHANGELOG.md`, tag). Merging it tags the version and publishes the package to NuGet. You never bump the version by hand.
 
 ## Reporting Issues
 

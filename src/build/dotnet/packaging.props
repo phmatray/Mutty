@@ -9,7 +9,7 @@
       in a clean, controlled manner and then convert them back into immutable records.
     </Description>
     <Authors>Philippe Matray</Authors>
-    <Copyright>Atypical Consulting SRL</Copyright>
+    <Copyright>©Atypical Consulting SRL 2020-2024</Copyright>
     <RepositoryType>git</RepositoryType>
     <RepositoryUrl>https://github.com/phmatray/Mutty</RepositoryUrl>
     <PackageProjectUrl>https://github.com/phmatray/Mutty</PackageProjectUrl>
