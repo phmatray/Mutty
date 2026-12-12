@@ -1,0 +1,85 @@
+name: release-please
+
+# On every push to dev, release-please keeps one release PR up to date (CHANGELOG.md,
+# .release-please-manifest.json and <Version> in src/library/Mutty/Mutty.csproj). Merging that PR
+# tags X.Y.Z and creates the GitHub Release; `release_created` then gates the publish job in this
+# same run. It must be the same run: a tag created with GITHUB_TOKEN never triggers `on: push: tags`.
+on:
+  push:
+    branches: [dev]
+  # Manual recovery when a push-triggered run failed. With no merged release PR waiting,
+  # release_created stays false and the publish job skips.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  # release-please recognises a merged release PR only by its `autorelease: pending` label, which
+  # it must be able to create (an Issues-scoped endpoint). Without this: no tag, no Release, no error.
+  issues: write
+
+# Never cancel a run mid-tag: the tag and manifest could be left half-applied.
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5
+        id: release
+        with:
+          target-branch: dev
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Packs the released commit with build.cs, publishes it to nuget.org and attaches it to the
+  # GitHub Release.
+  publish:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # attach the package to the Release release-please created
+      id-token: write # GitHub OIDC token for NuGet Trusted Publishing
+    # Job-level so the login step can read it. Deliberately NOT a skip condition: a release was
+    # meant to publish, so a missing secret must fail here rather than report a green run for a
+    # version whose tag and Release exist but whose package does not.
+    env:
+      NUGET_USER: ${{ secrets.NUGET_USER }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Build, test, pack and validate with build.cs
+        run: dotnet run build.cs -- test validate
+      - name: Check the package version matches the release
+        run: test -f "artifacts/pkg/Mutty.${{ needs.release-please.outputs.version }}.nupkg"
+      # Trusted Publishing: exchanges the OIDC token for a NuGet API key valid about one hour, so no
+      # long-lived key is stored. Needs a policy on nuget.org naming phmatray/Mutty and this
+      # workflow file (release-please.yml), plus the NUGET_USER secret (nuget.org profile name).
+      - name: NuGet login (OIDC to short-lived key)
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ env.NUGET_USER }}
+      - name: Push to nuget.org
+        run: >-
+          dotnet nuget push artifacts/pkg/*.nupkg
+          --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate
+      - name: Attach the package to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" artifacts/pkg/*.nupkg --clobber
