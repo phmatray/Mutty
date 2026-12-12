@@ -1,18 +1,101 @@
 <Project>
-  <!-- Portfolio rules (ADR 0019-0022), declared literally here so they are readable without
-       following the imports below. Every project under src/ inherits them. -->
-  <PropertyGroup>
+  <!-- Every shared build property of the projects under src/, declared here and nowhere else (ADR 0041):
+       no imported file, so a reader and Virgil see what a project builds with without following an <Import>. -->
+
+  <!-- Portfolio rules (ADR 0019-0022). -->
+  <PropertyGroup Label="Portfolio rules">
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ImplicitUsings>enable</ImplicitUsings>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
 
-  <Import Project="build/dotnet/common.props"/>
-  <Import Project="build/dotnet/dependencies.props"/>
-  <Import Project="build/dotnet/code-analysis.props"/>
-  <Import Project="build/dotnet/continuous-integration.props"/>
-  <Import Project="build/dotnet/packaging.props"/>
-  <Import Project="build/dotnet/source-link.props"/>
-  <Import Project="build/dotnet/file-inclusion.props"/>
+  <PropertyGroup Label="General">
+    <LangVersion>12.0</LangVersion>
+    <IsTestProject>$(MSBuildProjectName.Contains('Tests'))</IsTestProject>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Dependency switches">
+    <IsTestProject Condition="'$(IsTestProject)' == ''">false</IsTestProject>
+    <IsConsoleProject Condition="'$(IsConsoleProject)' == ''">false</IsConsoleProject>
+    <IncludeAnalyzers Condition="'$(IncludeAnalyzers)' == ''">true</IncludeAnalyzers>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Central package versions">
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Indicate to NuGet that Directory.Packages.props isn't being used since this repo is using Directory.Build.props instead -->
+    <CentralPackageVersionsFileImported>true</CentralPackageVersionsFileImported>
+  </PropertyGroup>
+
+  <ItemGroup Label="Analyzers" Condition="'$(IncludeAnalyzers)' == 'true'">
+    <PackageReference Include="Roslynator.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.CodeAnalysis.Analyzers" PrivateAssets="all" />
+    <PackageReference Include="Roslynator.Formatting.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Label="Every project">
+    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all"/>
+  </ItemGroup>
+
+  <ItemGroup Label="Production projects" Condition="'$(IsTestProject)' != 'true'">
+    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup Label="Test projects" Condition="'$(IsTestProject)' == 'true'">
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Analyzer.Testing.NUnit" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeFix.Testing.NUnit" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.CodeRefactoring.Testing.NUnit" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="NUnit" />
+    <PackageReference Include="NUnit.Analyzers" PrivateAssets="all"/>
+    <PackageReference Include="NUnit3TestAdapter" />
+    <PackageReference Include="coverlet.collector" PrivateAssets="all" />
+  </ItemGroup>
+
+  <PropertyGroup Label="Code analysis">
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <AnalysisMode>AllDisabledByDefault</AnalysisMode>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Deterministic build" Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package information">
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <Description>
+      Mutty is a C# Incremental Source Generator that provides a convenient way to work with immutable records
+      by generating mutable wrappers for them. These wrappers allow you to modify properties of immutable records
+      in a clean, controlled manner and then convert them back into immutable records.
+    </Description>
+    <Authors>Philippe Matray</Authors>
+    <Copyright>©Atypical Consulting SRL 2020-2024</Copyright>
+    <RepositoryType>git</RepositoryType>
+    <RepositoryUrl>https://github.com/phmatray/Mutty</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/phmatray/Mutty</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/phmatray/Mutty/releases</PackageReleaseNotes>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
+    <PackageTags>immutable, immer, state management, .NET, C#</PackageTags>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Source Link">
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <ItemGroup Label="Package files">
+    <None Include="$(MSBuildThisFileDirectory)../logo.png" Pack="true" PackagePath="\" Link="Properties/logo.png" />
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="\" Link="Properties/LICENSE" />
+    <None Include="$(MSBuildThisFileDirectory)../README.md" Pack="true" PackagePath="\" Link="Properties/README.md" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)../.editorconfig" Link="Properties/.editorconfig" />
+  </ItemGroup>
 </Project>
