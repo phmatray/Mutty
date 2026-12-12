@@ -3,3 +3,6 @@ obj/
 /packages/
 riderModule.iml
 /_ReSharper.Caches/BenchmarkDotNet.Artifacts/
+
+# Snapshot tests: unapproved output
+*.received.txt

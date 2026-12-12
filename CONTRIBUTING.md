@@ -35,7 +35,7 @@ Thank you for your interest in contributing to Mutty! This guide will help you g
    dotnet test
    ```
 
-   The test suite uses **NUnit** with **FluentAssertions** and **Verify** for snapshot testing. All tests live under `src/tests/Mutty.Tests/`.
+   The test suite uses **NUnit** with **Shouldly**, plus approved `*.verified.txt` baselines for snapshot testing (see `Setup/Snapshot.cs`). All tests live under `src/tests/Mutty.Tests/`.
 
 5. **Create a branch for your changes**
 
@@ -99,8 +99,8 @@ Key conventions:
 1. Make your changes in a feature branch off `main`
 2. Write or update tests as needed — this project uses:
    - **NUnit** as the test framework
-   - **FluentAssertions** for readable assertions
-   - **Verify** for snapshot testing of generated source output
+   - **Shouldly** for readable assertions
+   - snapshot baselines (`SnapshotTests.*.verified.txt`, compared by `Setup/Snapshot.cs`) for generated source output
 3. Ensure all tests pass:
    ```bash
    dotnet test

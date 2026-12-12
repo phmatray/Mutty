@@ -45,6 +45,16 @@
       ],
       "groupName": "NuGet major updates",
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Microsoft.CodeAnalysis.CSharp in Directory.Packages.props is the MINIMUM Roslyn a consumer of the Mutty generator needs: never bump it",
+      "matchFileNames": [
+        "src/Directory.Packages.props"
+      ],
+      "matchPackageNames": [
+        "Microsoft.CodeAnalysis.CSharp"
+      ],
+      "enabled": false
     }
   ],
   "platformAutomerge": true
