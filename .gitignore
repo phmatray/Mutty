@@ -9,3 +9,6 @@ riderModule.iml
 
 # Isotope build output (build.cs)
 artifacts/
+
+# local-ci (act): local secrets, never committed
+.secrets
