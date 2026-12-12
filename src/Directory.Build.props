@@ -1,4 +1,13 @@
 <Project>
+  <!-- Portfolio rules (ADR 0019-0022), declared literally here so they are readable without
+       following the imports below. Every project under src/ inherits them. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
   <Import Project="build/dotnet/common.props"/>
   <Import Project="build/dotnet/dependencies.props"/>
   <Import Project="build/dotnet/code-analysis.props"/>
