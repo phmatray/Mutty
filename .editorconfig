@@ -4,6 +4,24 @@
 # top-most EditorConfig file
 root = true
 
+# All files (house style, ADR 0005)
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# Data / project / markup files use 2-space indent
+[*.{json,jsonc,yml,yaml,xml,csproj,fsproj,props,targets,slnx,config,razor}]
+indent_size = 2
+
+# Snapshot baselines are generator output: compared as written, never reformatted
+[*.verified.txt]
+trim_trailing_whitespace = false
+insert_final_newline = false
+
 # Code files
 [*.{cs,csx}]
 
