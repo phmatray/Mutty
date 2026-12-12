@@ -9,7 +9,7 @@ using Shouldly;
 namespace Mutty.Tests;
 
 /// <summary>
-/// Snapshot tests for generated code output using Verify library.
+/// Snapshot tests for generated code output compared to approved .verified.txt baselines.
 /// These tests capture the actual generated .g.cs output and compare against approved baselines.
 /// This provides regression protection against unintended code generation changes.
 /// </summary>
@@ -49,7 +49,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies code generation for a simple record with string and int properties.
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForBasicRecordAsyncAsync()
+    public void GeneratesCorrectCodeForBasicRecord()
     {
         string source = CreateInput("""
             public record Person(string Name, int Age);
@@ -57,8 +57,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "Person"))
-            .UseMethodName("BasicRecord");
+        Snapshot.Match(GetMutableCode(generated, "Person"), "BasicRecord");
     }
 
     /// <summary>
@@ -66,7 +65,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies proper handling of ImmutableList properties.
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForRecordWithImmutableListAsync()
+    public void GeneratesCorrectCodeForRecordWithImmutableList()
     {
         string source = CreateInput("""
             public record Team(string Name, ImmutableList<string> Members);
@@ -74,8 +73,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "Team"))
-            .UseMethodName("RecordWithImmutableList");
+        Snapshot.Match(GetMutableCode(generated, "Team"), "RecordWithImmutableList");
     }
 
     /// <summary>
@@ -83,7 +81,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies proper handling of ImmutableDictionary properties.
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForRecordWithImmutableDictionaryAsync()
+    public void GeneratesCorrectCodeForRecordWithImmutableDictionary()
     {
         string source = CreateInput("""
             public record Configuration(string Name, ImmutableDictionary<string, string> Settings);
@@ -91,8 +89,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "Configuration"))
-            .UseMethodName("RecordWithImmutableDictionary");
+        Snapshot.Match(GetMutableCode(generated, "Configuration"), "RecordWithImmutableDictionary");
     }
 
     /// <summary>
@@ -100,7 +97,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies handling of records with both ImmutableList and ImmutableDictionary.
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForRecordWithMultipleCollectionsAsync()
+    public void GeneratesCorrectCodeForRecordWithMultipleCollections()
     {
         string source = CreateInput("""
             public record DataSet(
@@ -111,8 +108,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "DataSet"))
-            .UseMethodName("RecordWithMultipleCollections");
+        Snapshot.Match(GetMutableCode(generated, "DataSet"), "RecordWithMultipleCollections");
     }
 
     /// <summary>
@@ -120,7 +116,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies proper handling of nested mutable records.
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForNestedRecordAsync()
+    public void GeneratesCorrectCodeForNestedRecord()
     {
         // Each record needs its own [MutableGeneration] attribute
         string source = """
@@ -143,12 +139,8 @@ public class SnapshotTests : GeneratorTests
         // (may also generate other files like extensions and attribute)
         generated.Length.ShouldBeGreaterThanOrEqualTo(2);
 
-        return Verify(new
-            {
-                AddressGenerated = GetMutableCode(generated, "Address"),
-                PersonGenerated = GetMutableCode(generated, "Person")
-            })
-            .UseMethodName("NestedRecord");
+        Snapshot.Match(GetMutableCode(generated, "Address"), "NestedRecord.Address");
+        Snapshot.Match(GetMutableCode(generated, "Person"), "NestedRecord.Person");
     }
 
     /// <summary>
@@ -172,7 +164,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies proper handling of nullable annotations (string? vs string).
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForNullableReferenceTypesAsync()
+    public void GeneratesCorrectCodeForNullableReferenceTypes()
     {
         string source = CreateInput("""
             #nullable enable
@@ -181,8 +173,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "User"))
-            .UseMethodName("NullableReferenceTypes");
+        Snapshot.Match(GetMutableCode(generated, "User"), "NullableReferenceTypes");
     }
 
     /// <summary>
@@ -190,7 +181,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies proper handling of nullable value types (int? vs int).
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForNullableValueTypesAsync()
+    public void GeneratesCorrectCodeForNullableValueTypes()
     {
         string source = CreateInput("""
             public record Stats(int Score, int? OptionalScore, double? Rating);
@@ -198,8 +189,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "Stats"))
-            .UseMethodName("NullableValueTypes");
+        Snapshot.Match(GetMutableCode(generated, "Stats"), "NullableValueTypes");
     }
 
     /// <summary>
@@ -207,7 +197,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies handling of complex type combinations.
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForComplexNestedGenericAsync()
+    public void GeneratesCorrectCodeForComplexNestedGeneric()
     {
         string source = CreateInput("""
             public record ComplexData(
@@ -217,8 +207,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "ComplexData"))
-            .UseMethodName("ComplexNestedGeneric");
+        Snapshot.Match(GetMutableCode(generated, "ComplexData"), "ComplexNestedGeneric");
     }
 
     /// <summary>
@@ -226,7 +215,7 @@ public class SnapshotTests : GeneratorTests
     /// Verifies generation for records covering all built-in types.
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForAllPrimitiveTypesAsync()
+    public void GeneratesCorrectCodeForAllPrimitiveTypes()
     {
         string source = CreateInput("""
             public record AllTypes(
@@ -248,8 +237,7 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "AllTypes"))
-            .UseMethodName("AllPrimitiveTypes");
+        Snapshot.Match(GetMutableCode(generated, "AllTypes"), "AllPrimitiveTypes");
     }
 
     /// <summary>
@@ -257,7 +245,7 @@ public class SnapshotTests : GeneratorTests
     /// Regression test for Issue #86 - ImmutableList with BasicType CS1929 error
     /// </summary>
     [Test]
-    public Task GeneratesCorrectCodeForMixedCollectionsWithBasicTypesAsync()
+    public void GeneratesCorrectCodeForMixedCollectionsWithBasicTypes()
     {
         string source = CreateInput("""
             public record MixedData(
@@ -268,7 +256,6 @@ public class SnapshotTests : GeneratorTests
 
         string[] generated = GetGeneratedOutput(source);
 
-        return Verify(GetMutableCode(generated, "MixedData"))
-            .UseMethodName("MixedCollectionsWithBasicTypes");
+        Snapshot.Match(GetMutableCode(generated, "MixedData"), "MixedCollectionsWithBasicTypes");
     }
 }

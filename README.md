@@ -314,7 +314,6 @@ Mutty targets `netstandard2.0` and supports **Roslyn 4.8 and later** (Visual Stu
 - Microsoft.CodeAnalysis.CSharp
 - BenchmarkDotNet
 - Shouldly
-- Verify.NUnit
 
 <!-- portfolio-techstack:end -->
 

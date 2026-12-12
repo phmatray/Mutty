@@ -13,7 +13,10 @@
 
   <ItemGroup>
     <PackageReference Include="Shouldly" />
-    <PackageReference Include="Verify.NUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="SnapshotDirectory" Value="$(MSBuildProjectDirectory)" />
   </ItemGroup>
 
 </Project>
