@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1](https://github.com/phmatray/Mutty/compare/2.0.0...2.0.1) (2026-12-12)
+
+
+### Changed
+
+* run the continuous workflow on every pull request ([#176](https://github.com/phmatray/Mutty/issues/176)) ([95ef22a](https://github.com/phmatray/Mutty/commit/95ef22a889d8204944c840ea2552089bcaf34414))
+
+
+### Documentation
+
+* add Roadmap section ([a51e89c](https://github.com/phmatray/Mutty/commit/a51e89c4c73c8f825fce05878df54a543b922c8a))
+* add Tech Stack section derived from project manifests ([44c18f8](https://github.com/phmatray/Mutty/commit/44c18f80bc9490c65ccfa4a1cb54ccb16b441c25))
+* moved to blazor-state (archived) ([ebc4cf5](https://github.com/phmatray/Mutty/commit/ebc4cf59c9fab212b169f4d8452591e0ab5e0248))
+* restore standalone README (undo monorepo move) ([754e30e](https://github.com/phmatray/Mutty/commit/754e30e11352f5d5c608b6fdc9d77e05eea75579))
+* use the project's social preview card as the README banner ([b8209cf](https://github.com/phmatray/Mutty/commit/b8209cfc933039e554e52b25828b675fed447e3d))
+* use the social preview card as the README banner ([#171](https://github.com/phmatray/Mutty/issues/171)) ([b8209cf](https://github.com/phmatray/Mutty/commit/b8209cfc933039e554e52b25828b675fed447e3d))
+
 ## 2.0.0 / 2026-06-01
 ### Breaking
 - The `Mutable{Record}` → `{Record}` conversion is now an **explicit** operator instead of implicit. This prevents hidden allocations (e.g. `record == mutable` silently built a record). Update call sites to an explicit cast `(Record)mutable`, or — preferably — call `mutable.Build()` / `mutable.ToImmutable()`. The `{Record}` → `Mutable{Record}` direction stays implicit.
