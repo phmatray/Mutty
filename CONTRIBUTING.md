@@ -53,8 +53,7 @@ Mutty.sln
     library/Mutty/                Source generator library (ships as NuGet)
     demo/ConsoleApp/              Demo console app showing Mutty in action
     tests/Mutty.Tests/            NUnit test suite (unit, snapshot, analyzer tests)
-    build/dotnet/                  Shared MSBuild property files
-    Directory.Build.props          Imports shared build props
+    Directory.Build.props          Every shared build property, no imports
 ```
 
 ## Build System
